@@ -1,0 +1,19 @@
+[project]
+name = "comfyui-platoread"
+description = "Zero-Pixel Video-Latent-to-Prompt Recovery (Reverse Plato) for MiniMax-H3 in ComfyUI"
+version = "0.1.0"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/matlowai/ComfyUI-PlatoRead"
+Documentation = "https://github.com/matlowai/ComfyUI-PlatoRead/blob/main/docs/ROADMAP_AND_SCALING_PLAYBOOK.md"
+
+[tool.comfy]
+PublisherId = "matlowai"
+DisplayName = "ComfyUI-PlatoRead"
+Icon = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"

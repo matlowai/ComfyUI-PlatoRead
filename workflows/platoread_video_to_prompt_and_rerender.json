@@ -1,0 +1,171 @@
+{
+  "last_node_id": 10,
+  "last_link_id": 10,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [60, 80],
+      "size": [340, 82],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "outputs": [
+        { "name": "MODEL", "type": "MODEL", "links": [1], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "UNETLoader" },
+      "widgets_values": ["minimax_h3/minimax_h3_fl2va_pruned_int8_convrot.safetensors", "default"]
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "pos": [60, 210],
+      "size": [340, 106],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "outputs": [
+        { "name": "CLIP", "type": "CLIP", "links": [2, 8], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "CLIPLoader" },
+      "widgets_values": ["minimax_h3/qwen3vl_32b_minimax_h3_bf16.safetensors", "minimax", "default"]
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [60, 360],
+      "size": [340, 58],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "outputs": [
+        { "name": "VAE", "type": "VAE", "links": [3], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "VAELoader" },
+      "widgets_values": ["minimax_h3/minimax_h3_video_vae_fp16.safetensors"]
+    },
+    {
+      "id": 4,
+      "type": "PlatoReadBridgeLoader",
+      "pos": [60, 460],
+      "size": [340, 58],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "outputs": [
+        { "name": "bridge", "type": "PLATOREAD_BRIDGE", "links": [4], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "PlatoReadBridgeLoader" },
+      "widgets_values": ["platos_key_stage1b_dit_b30_b35_fp16.safetensors"]
+    },
+    {
+      "id": 5,
+      "type": "PlatoReadQwen3VL32BTailLoader",
+      "pos": [60, 560],
+      "size": [340, 106],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "outputs": [
+        { "name": "tail", "type": "PLATOREAD_TAIL", "links": [5], "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "PlatoReadQwen3VL32BTailLoader" },
+      "widgets_values": ["qwen3vl_32b_tail_l50_63_fp8.safetensors", "fp8_e4m3fn", ""]
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [60, 710],
+      "size": [340, 120],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "outputs": [
+        { "name": "IMAGE", "type": "IMAGE", "links": [6], "slot_index": 0 },
+        { "name": "MASK", "type": "MASK", "links": null }
+      ],
+      "properties": { "Node name for S&R": "LoadImage" },
+      "widgets_values": ["replace_with_video_frames_or_connect_LoadVideo.png", "image"]
+    },
+    {
+      "id": 7,
+      "type": "PlatoReadVideoToPrompt",
+      "pos": [480, 160],
+      "size": [430, 380],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        { "name": "model", "type": "MODEL", "link": 1 },
+        { "name": "clip", "type": "CLIP", "link": 2 },
+        { "name": "bridge", "type": "PLATOREAD_BRIDGE", "link": 4 },
+        { "name": "tail", "type": "PLATOREAD_TAIL", "link": 5 },
+        { "name": "latent", "type": "LATENT", "link": null },
+        { "name": "images", "type": "IMAGE", "link": 6 },
+        { "name": "vae", "type": "VAE", "link": 3 }
+      ],
+      "outputs": [
+        { "name": "prompt", "type": "STRING", "links": [7, 9], "slot_index": 0 },
+        { "name": "telemetry_json", "type": "STRING", "links": [10], "slot_index": 1 },
+        { "name": "slots", "type": "PLATOREAD_SLOTS", "links": null, "slot_index": 2 }
+      ],
+      "properties": { "Node name for S&R": "PlatoReadVideoToPrompt" },
+      "widgets_values": [
+        512,
+        0.0,
+        0.9,
+        42,
+        "stage1b_verified",
+        0.001,
+        "Write one complete, detailed official MiniMax-H3 single-shot video generation prompt ('[Shot 1]' only — do not invent [Shot 2]) that fully describes this entire 3-second clip from start to finish in a single cohesive paragraph. Start directly with '[Shot 1]' and cover the visual medium (2D anime, cel-shaded or Live-action, cinematic), camera framing and movement, environment and setting, lighting and time of day, subjects and clothing/appearance, and the complete sequence of motion, physical actions, and transitions across the whole clip without omitting the ending. Stop immediately once the shot is described."
+      ]
+    },
+    {
+      "id": 8,
+      "type": "CLIPTextEncode",
+      "pos": [980, 160],
+      "size": [360, 120],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        { "name": "clip", "type": "CLIP", "link": 8 },
+        { "name": "text", "type": "STRING", "link": 7, "widget": { "name": "text" } }
+      ],
+      "outputs": [
+        { "name": "CONDITIONING", "type": "CONDITIONING", "links": null, "slot_index": 0 }
+      ],
+      "properties": { "Node name for S&R": "CLIPTextEncode" },
+      "widgets_values": [""]
+    },
+    {
+      "id": 9,
+      "type": "Note",
+      "pos": [980, 330],
+      "size": [420, 210],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {},
+      "widgets_values": [
+        "PlatoRead Video -> Prompt (Reverse Plato for MiniMax-H3)\n\n1. For zero-pixel LATENT mode, disconnect `images`/`vae` and wire a MiniMax-H3 video LATENT into `latent`.\n2. For direct video frames, replace `LoadImage` (node 6) with any video loader outputting `IMAGE` frames.\n3. Wire `prompt` into `CLIPTextEncode` (node 8) -> MiniMax-H3 KSampler to re-render from scratch, or into any text preview node (links 9 & 10 carry prompt & telemetry JSON)."
+      ]
+    }
+  ],
+  "links": [
+    [1, 1, 0, 7, 0, "MODEL"],
+    [2, 2, 0, 7, 1, "CLIP"],
+    [3, 3, 0, 7, 6, "VAE"],
+    [4, 4, 0, 7, 2, "PLATOREAD_BRIDGE"],
+    [5, 5, 0, 7, 3, "PLATOREAD_TAIL"],
+    [6, 6, 0, 7, 5, "IMAGE"],
+    [7, 7, 0, 8, 1, "STRING"],
+    [8, 2, 0, 8, 0, "CLIP"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "notes": "ComfyUI-PlatoRead reference workflow (https://github.com/matlowai/ComfyUI-PlatoRead)"
+  },
+  "version": 0.4
+}
